@@ -82,82 +82,124 @@ function initTabs() {
 }
 
 /* ── 5. FILTROS AVANÇADOS DO MAPA ── */
+
 function initFiltros() {
-  const searchInput     = document.getElementById('search-oc');
+  const searchInput = document.getElementById('search-oc');
   const selectCategoria = document.getElementById('filtro-categoria');
-  const selectUrgencia  = document.getElementById('filtro-urgencia');
-  const selectStatus    = document.getElementById('filtro-status');
-  const btnLimpar       = document.getElementById('btn-limpar');
-  const cards           = document.querySelectorAll('.ocorrencia-card');
+  const selectUrgencia = document.getElementById('filtro-urgencia');
+  const selectStatus = document.getElementById('filtro-status');
+  const btnLimpar = document.getElementById('btn-limpar');
+  const cards = document.querySelectorAll('.ocorrencia-card');
+
+  function normalizar(texto) {
+    return texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
 
   function filtrarOcorrencias() {
-    const termoBusca = searchInput ? searchInput.value.toLowerCase() : '';
-    const catVal     = selectCategoria ? selectCategoria.value.toLowerCase() : '';
-    const urgVal     = selectUrgencia ? selectUrgencia.value.toLowerCase() : '';
-    const statVal    = selectStatus ? selectStatus.value.toLowerCase() : '';
+    const termoBusca = normalizar(searchInput?.value || '');
+    const catVal = normalizar(selectCategoria?.value || '');
+    const urgVal = normalizar(selectUrgencia?.value || '');
+    const statVal = normalizar(selectStatus?.value || '');
 
     cards.forEach(card => {
-      const textoCard     = card.textContent.toLowerCase();
-      const categoriaCard = (card.getAttribute('data-categoria') || '').toLowerCase();
-      
-      // Identifica urgência e status a partir dos badges internos do card
+      const textoCard = normalizar(card.textContent);
+      const categoriaCard = normalizar(
+        card.getAttribute('data-categoria') || ''
+      );
+
       const badges = card.querySelectorAll('.status-badge');
+
       let urgenciaCard = '';
-      let statusCard   = '';
-      
+      let statusCard = '';
+
       badges.forEach(b => {
-        const txt = b.textContent.toLowerCase();
-        if (txt.includes('alto') || txt.includes('médio') || txt.includes('baixo')) {
+        const txt = normalizar(b.textContent);
+
+        if (
+          txt.includes('alto') ||
+          txt.includes('medio') ||
+          txt.includes('baixo')
+        ) {
           urgenciaCard = txt;
         }
-        if (txt.includes('análise') || txt.includes('execução') || txt.includes('resolvido') || txt.includes('recebida')) {
+
+        if (
+          txt.includes('analise') ||
+          txt.includes('execucao') ||
+          txt.includes('resolvido') ||
+          txt.includes('recebida')
+        ) {
           statusCard = txt;
         }
       });
 
-      // Validação combinada de todos os campos de filtro
       const matchBusca = textoCard.includes(termoBusca);
-      const matchCat   = !catVal || categoriaCard.includes(catVal);
-      const matchUrg   = !urgVal || urgenciaCard.includes(urgVal);
-      const matchStat  = !statVal || statusCard.includes(statVal);
+      const matchCat = !catVal || categoriaCard === catVal;
+      const matchUrg = !urgVal || urgenciaCard.includes(urgVal);
+      const matchStat = !statVal || statusCard.includes(statVal);
 
-      if (matchBusca && matchCat && matchUrg && matchStat) {
-        card.style.display = 'block';
-      } else {
-        card.style.display = 'none';
-      }
+      card.style.display =
+        matchBusca && matchCat && matchUrg && matchStat
+          ? 'block'
+          : 'none';
     });
+
+    document.dispatchEvent(new Event('ocorrenciasFiltradas'));
   }
 
-  // Eventos para acionar o filtro automaticamente
-  if (searchInput)     searchInput.addEventListener('input', filtrarOcorrencias);
-  if (selectCategoria) selectCategoria.addEventListener('change', filtrarOcorrencias);
-  if (selectUrgencia)  selectUrgencia.addEventListener('change', filtrarOcorrencias);
-  if (selectStatus)    selectStatus.addEventListener('change', filtrarOcorrencias);
+  if (searchInput) {
+    searchInput.addEventListener('input', filtrarOcorrencias);
+  }
 
-  // Botão Limpar Filtros
+  if (selectCategoria) {
+    selectCategoria.addEventListener('change', filtrarOcorrencias);
+  }
+
+  if (selectUrgencia) {
+    selectUrgencia.addEventListener('change', filtrarOcorrencias);
+  }
+
+  if (selectStatus) {
+    selectStatus.addEventListener('change', filtrarOcorrencias);
+  }
+
   if (btnLimpar) {
     btnLimpar.addEventListener('click', () => {
-      if (searchInput)     searchInput.value = '';
+      if (searchInput) searchInput.value = '';
       if (selectCategoria) selectCategoria.value = '';
-      if (selectUrgencia)  selectUrgencia.value = '';
-      if (selectStatus)    selectStatus.value = '';
+      if (selectUrgencia) selectUrgencia.value = '';
+      if (selectStatus) selectStatus.value = '';
+
       filtrarOcorrencias();
     });
   }
 
-  // Compatibilidade com botões simples antigos caso existam
   document.querySelectorAll('.filtro-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const filtro = btn.dataset.filtro;
-      cards.forEach(card => {
-        card.style.display = (filtro === 'todos' || card.dataset.categoria === filtro) ? 'block' : 'none';
+      document.querySelectorAll('.filtro-btn').forEach(b => {
+        b.classList.remove('active');
       });
+
+      btn.classList.add('active');
+
+      const filtro = btn.dataset.filtro;
+
+      cards.forEach(card => {
+        card.style.display =
+          filtro === 'todos' ||
+          card.dataset.categoria === filtro
+            ? 'block'
+            : 'none';
+      });
+
+      document.dispatchEvent(new Event('ocorrenciasFiltradas'));
     });
   });
 }
+
 
 /* ── 6. FORMULÁRIO DE DENÚNCIA ── */
 function initFormDenuncia() {
