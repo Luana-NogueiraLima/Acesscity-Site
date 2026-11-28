@@ -1,31 +1,140 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mapa de Ocorrências – AcessCity</title>
+
   <link rel="stylesheet" href="style.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
   <style>
-    .mapa-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; }
-    .search-wrap { position:relative; flex:1; min-width:200px; max-width:340px; }
-    .search-wrap input { width:100%; padding:11px 16px 11px 40px; border:1.5px solid var(--cinza-300); border-radius:var(--radius-full); font-size:0.9rem; outline:none; transition:var(--trans); }
-    .search-wrap input:focus { border-color:var(--azul-primario); box-shadow:0 0 0 3px rgba(26,111,191,0.12); }
-    .search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); }
-    .oc-img { width:44px; height:44px; border-radius:var(--radius-sm); background:var(--cinza-200); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
-    .oc-card-inner { display:flex; gap:12px; align-items:flex-start; }
-    .oc-body { flex:1; min-width:0; }
+    .mapa-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 11px 16px 11px 40px;
+      border: 1.5px solid var(--cinza-300);
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--trans);
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--azul-primario);
+      box-shadow: 0 0 0 3px rgba(26,111,191,0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .oc-img {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--cinza-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .oc-card-inner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .oc-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #mapa-real {
+      width: 100%;
+      height: 520px;
+      min-height: 420px;
+      border-radius: var(--radius-xl);
+      z-index: 1;
+    }
+
+    .mapa-container {
+      min-height: 520px;
+      padding: 0;
+      background: #e8eef3;
+    }
+
+    .mapa-legenda {
+      z-index: 500;
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+    }
+
+    .mapa-aviso {
+      margin-top: 10px;
+      color: var(--cinza-500);
+      font-size: 0.78rem;
+    }
+
+    .leaflet-popup-content {
+      font-family: var(--fonte-corpo);
+      min-width: 180px;
+    }
+
+    .leaflet-popup-content strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--azul-primario);
+    }
+
+    @media(max-width:700px) {
+      #mapa-real {
+        height: 420px;
+        min-height: 360px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
 <nav class="navbar">
   <div class="container navbar-inner">
+
     <a href="index.html" class="navbar-logo">
-   <div class="logo-icon">
+      <div class="logo-icon">
         <img src="imagens/logo.png" alt="Logo AcessCity">
-    </div>
-    AcessCity<span class="accent"></span>
-</a>
+      </div>
+      AcessCity<span class="accent"></span>
+    </a>
+
     <ul class="navbar-nav">
       <li><a href="index.html">Início</a></li>
       <li><a href="sobre.html">Sobre</a></li>
@@ -34,26 +143,42 @@
       <li><a href="denuncia.html">Denunciar</a></li>
       <li><a href="contato.html">Contato</a></li>
     </ul>
+
     <div class="navbar-actions">
       <button id="btn-contraste" class="btn btn-secondary btn-sm">Contraste</button>
       <a href="denuncia.html" class="btn btn-primary btn-sm">＋ Denunciar</a>
     </div>
-    <button class="navbar-toggle"><span></span><span></span><span></span></button>
+
+    <button class="navbar-toggle">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
+
 <nav class="mobile-menu">
-  <a href="index.html">Início</a><a href="sobre.html">Sobre</a>
-  <a href="mapa.html">Mapa</a><a href="recompensas.html">Recompensas</a>
-  <a href="denuncia.html">Denunciar</a><a href="contato.html">Contato</a>
+  <a href="index.html">Início</a>
+  <a href="sobre.html">Sobre</a>
+  <a href="mapa.html">Mapa</a>
+  <a href="recompensas.html">Recompensas</a>
+  <a href="denuncia.html">Denunciar</a>
+  <a href="contato.html">Contato</a>
 </nav>
 
 <main>
+
 <section class="page-hero">
   <div class="container">
-    <nav class="breadcrumb"><a href="index.html">Início</a><span>›</span><span>Mapa</span></nav>
+    <nav class="breadcrumb">
+      <a href="index.html">Início</a>
+      <span>›</span>
+      <span>Mapa</span>
+    </nav>
+
     <span class="badge">Recife, PE</span>
     <h1>Mapa de Ocorrências</h1>
-    <p>Visualize em tempo real as ocorrências de acessibilidade registradas pelos cidadãos.</p>
+    <p>
+      Visualize as ocorrências de acessibilidade registradas pelos cidadãos.
+    </p>
   </div>
 </section>
 
@@ -61,144 +186,248 @@
   <div class="container">
 
     <div class="mapa-toolbar">
+
       <div class="search-wrap">
-        <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#a1a3a5" viewBox="0 0 256 256"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"></path></svg></path></svg></span>
-        <input type="search" id="search-oc" placeholder="Buscar bairro ou rua..." />
+        <span class="search-icon">
+          <svg xmlns="http://www.w3.org/2000/svg"
+            width="18" height="18" fill="#a1a3a5"
+            viewBox="0 0 256 256">
+            <path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"></path>
+          </svg>
+        </span>
+
+        <input
+          type="search"
+          id="search-oc"
+          placeholder="Buscar bairro ou rua..."
+        />
       </div>
-      <div class="filtros-avancados" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; width: 100%; margin-top: 15px;">
-  <select id="filtro-categoria" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
-    <option value="">Todas as Categorias</option>
-    <option value="rampa">Rampa</option>
-    <option value="calcada">Calçada</option>
-    <option value="sinalizacao">Sinalização</option>
-    <option value="outros">Outros</option>
-  </select>
 
-  <select id="filtro-urgencia" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
-    <option value="">Todas as Urgências</option>
-    <option value="alto">Alto</option>
-    <option value="medio">Médio</option>
-    <option value="baixo">Baixo</option>
-  </select>
+      <div class="filtros-avancados"
+        style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%;margin-top:15px;">
 
-  <select id="filtro-status" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
-    <option value="">Todos os Status</option>
-    <option value="analise">Em análise</option>
-    <option value="execucao">Em execução</option>
-    <option value="resolvido">Resolvido</option>
-    <option value="recebida">Recebida</option>
-  </select>
+        <select id="filtro-categoria"
+          style="padding:8px;border-radius:4px;border:1px solid #ccc;">
+          <option value="">Todas as Categorias</option>
+          <option value="rampa">Rampa</option>
+          <option value="calcada">Calçada</option>
+          <option value="sinalizacao">Sinalização</option>
+          <option value="outros">Outros</option>
+        </select>
 
-  <button id="btn-limpar" class="btn btn-secondary btn-sm" style="background-color: #e74c3c; color: white; border: none;">Limpar Filtros</button>
-</div>
+        <select id="filtro-urgencia"
+          style="padding:8px;border-radius:4px;border:1px solid #ccc;">
+          <option value="">Todas as Urgências</option>
+          <option value="alto">Alto</option>
+          <option value="medio">Médio</option>
+          <option value="baixo">Baixo</option>
+        </select>
+
+        <select id="filtro-status"
+          style="padding:8px;border-radius:4px;border:1px solid #ccc;">
+          <option value="">Todos os Status</option>
+          <option value="analise">Em análise</option>
+          <option value="execucao">Em execução</option>
+          <option value="resolvido">Resolvido</option>
+          <option value="recebida">Recebida</option>
+        </select>
+
+        <button id="btn-limpar"
+          class="btn btn-secondary btn-sm"
+          style="background-color:#e74c3c;color:white;border:none;">
+          Limpar Filtros
+        </button>
+      </div>
+    </div>
 
     <div class="mapa-layout">
 
-      <!-- Mapa simulado -->
-      <div class="mapa-container">
-        <div class="map-bg"></div>
-        <div class="map-zone-large mz1"></div>
-        <div class="map-zone-large mz2"></div>
-        <div class="map-zone-large mz3"></div>
-        <div class="map-zone-large mz4"></div>
-        <div class="map-marker marker-laranja" style="top:38%;left:44%" title="Calçada danificada – Boa Vista"></div>
-        <div class="map-marker marker-ambar"   style="top:22%;left:58%" title="Rampa destruída – Derby"></div>
-        <div class="map-marker marker-laranja" style="bottom:38%;left:38%" title="Obstáculo – Espinheiro"></div>
-        <div class="map-marker marker-azul"    style="top:55%;right:28%" title="Sinalização ausente – Graças"></div>
-        <div class="map-marker marker-verde"   style="top:70%;left:25%" title="Resolvido – Santo Amaro"></div>
-        <div class="map-marker marker-ambar"   style="top:15%;left:30%" title="Buraco – Casa Forte"></div>
-        <div class="mapa-legenda">
-          <div class="legenda-item"><div class="legenda-dot" style="background:var(--verde)"></div><span>Alta acessibilidade</span></div>
-          <div class="legenda-item"><div class="legenda-dot" style="background:var(--ambar)"></div><span>Média acessibilidade</span></div>
-          <div class="legenda-item"><div class="legenda-dot" style="background:var(--laranja)"></div><span>Baixa acessibilidade</span></div>
+      <div>
+        <div class="mapa-container">
+
+          <div
+            id="mapa-real"
+            role="application"
+            aria-label="Mapa interativo de ocorrências de acessibilidade em Recife">
+          </div>
+
+          <div class="mapa-legenda">
+            <div class="legenda-item">
+              <div class="legenda-dot" style="background:var(--laranja)"></div>
+              <span>Alta urgência</span>
+            </div>
+
+            <div class="legenda-item">
+              <div class="legenda-dot" style="background:var(--ambar)"></div>
+              <span>Média urgência</span>
+            </div>
+
+            <div class="legenda-item">
+              <div class="legenda-dot" style="background:var(--verde)"></div>
+              <span>Baixa urgência / resolvida</span>
+            </div>
+          </div>
+
         </div>
-        <div style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);border-radius:var(--radius-md);padding:10px 14px;font-size:0.78rem;color:var(--cinza-700)">Mapa simulado — Recife, PE</div>
+
+        <p class="mapa-aviso">
+          Os pontos exibidos são exemplos demonstrativos e usam posições
+          aproximadas dos bairros. As denúncias do formulário ainda não são
+          armazenadas em banco de dados.
+        </p>
       </div>
 
-      <!-- Lista de ocorrências -->
       <div>
-        <h3 style="margin-bottom:16px">Ocorrências recentes <span style="font-size:0.8rem;color:var(--cinza-500)">(6)</span></h3>
+        <h3 style="margin-bottom:16px">
+          Ocorrências recentes
+          <span style="font-size:0.8rem;color:var(--cinza-500)">(6)</span>
+        </h3>
+
         <div class="ocorrencias-list" id="lista-ocorrencias">
 
-          <article class="ocorrencia-card" data-categoria="calcada">
+          <article class="ocorrencia-card"
+            data-lat="-8.0607" data-lng="-34.8810"
+            data-categoria="calcada">
             <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Calçada com desnível</span><span class="status-badge status-laranja">🔴 Alto</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Calçada com desnível</span>
+                  <span class="status-badge status-laranja">🔴 Alto</span>
+                </div>
                 <div class="oc-local">Boa Vista · R. do Hospício</div>
-                <div class="oc-footer"><span class="status-badge status-ambar">Em análise</span><span class="oc-data">02/06/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-ambar">Em análise</span>
+                  <span class="oc-data">02/06/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
-          <article class="ocorrencia-card" data-categoria="rampa">
+          <article class="ocorrencia-card"
+            data-lat="-8.0550" data-lng="-34.9000"
+            data-categoria="rampa">
             <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Rampa destruída</span><span class="status-badge status-laranja">🔴 Alto</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Rampa destruída</span>
+                  <span class="status-badge status-laranja">🔴 Alto</span>
+                </div>
                 <div class="oc-local">Derby · Av. Agamenon Magalhães</div>
-                <div class="oc-footer"><span class="status-badge status-azul">Em execução</span><span class="oc-data">31/05/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-azul">Em execução</span>
+                  <span class="oc-data">31/05/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
-          <article class="ocorrencia-card" data-categoria="sinalizacao">
+          <article class="ocorrencia-card"
+            data-lat="-8.0476" data-lng="-34.9000"
+            data-categoria="sinalizacao">
             <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Piso tátil ausente</span><span class="status-badge status-ambar">🟡 Médio</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Piso tátil ausente</span>
+                  <span class="status-badge status-ambar">🟡 Médio</span>
+                </div>
                 <div class="oc-local">Graças · R. Maranhão</div>
-                <div class="oc-footer"><span class="status-badge status-ambar"> Em análise</span><span class="oc-data">28/05/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-ambar">Em análise</span>
+                  <span class="oc-data">28/05/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
-          <article class="ocorrencia-card" data-categoria="calcada">
+          <article class="ocorrencia-card"
+            data-lat="-8.0368" data-lng="-34.9000"
+            data-categoria="calcada">
             <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Obstáculo na calçada</span><span class="status-badge status-ambar">🟡 Médio</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Obstáculo na calçada</span>
+                  <span class="status-badge status-ambar">🟡 Médio</span>
+                </div>
                 <div class="oc-local">Espinheiro · R. Luís Guimarães</div>
-                <div class="oc-footer"><span class="status-badge status-verde">Resolvido</span><span class="oc-data">25/05/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-verde">Resolvido</span>
+                  <span class="oc-data">25/05/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
-          <article class="ocorrencia-card" data-categoria="outros">
-            <div class="oc-card-inner"></div>
+          <article class="ocorrencia-card"
+            data-lat="-8.0470" data-lng="-34.8810"
+            data-categoria="outros">
+            <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Falta de iluminação</span><span class="status-badge status-verde">🟢 Baixo</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Falta de iluminação</span>
+                  <span class="status-badge status-verde">🟢 Baixo</span>
+                </div>
                 <div class="oc-local">Santo Amaro · R. São Benedito</div>
-                <div class="oc-footer"><span class="status-badge status-verde">Resolvido</span><span class="oc-data">20/05/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-verde">Resolvido</span>
+                  <span class="oc-data">20/05/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
-          <article class="ocorrencia-card" data-categoria="outros">
-            <div class="oc-card-inner"></div>
+          <article class="ocorrencia-card"
+            data-lat="-8.0300" data-lng="-34.9160"
+            data-categoria="outros">
+            <div class="oc-card-inner">
               <div class="oc-body">
-                <div class="oc-header"><span class="oc-titulo">Buraco na via pública</span><span class="status-badge status-laranja">🔴 Alto</span></div>
+                <div class="oc-header">
+                  <span class="oc-titulo">Buraco na via pública</span>
+                  <span class="status-badge status-laranja">🔴 Alto</span>
+                </div>
                 <div class="oc-local">Casa Forte · Av. 17 de Agosto</div>
-                <div class="oc-footer"><span class="status-badge status-ambar">Recebida</span><span class="oc-data">18/05/2026</span></div>
+                <div class="oc-footer">
+                  <span class="status-badge status-ambar">Recebida</span>
+                  <span class="oc-data">18/05/2026</span>
+                </div>
               </div>
             </div>
           </article>
 
         </div>
+
         <div style="margin-top:20px">
-          <a href="denuncia.html" class="btn btn-primary" style="width:100%;justify-content:center">Registrar nova ocorrência</a>
+          <a href="denuncia.html" class="btn btn-primary"
+            style="width:100%;justify-content:center">
+            Registrar nova ocorrência
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- Tabela de status -->
     <div style="margin-top:48px">
       <h3 style="margin-bottom:16px">Resumo de Status das Ocorrências</h3>
+
       <div class="ranking-table-wrapper">
         <table class="ranking-table">
-          <thead><tr><th>Categoria</th><th>Total</th><th>Recebidas</th><th>Em Análise</th><th>Em Execução</th><th>Resolvidas</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Total</th>
+              <th>Recebidas</th>
+              <th>Em Análise</th>
+              <th>Em Execução</th>
+              <th>Resolvidas</th>
+            </tr>
+          </thead>
+
           <tbody>
             <tr><td>Rampa</td><td><strong>1</strong></td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
             <tr><td>Calçada</td><td><strong>2</strong></td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
             <tr><td>Sinalização</td><td><strong>1</strong></td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
             <tr><td>Outros</td><td><strong>2</strong></td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-            <tr style="background:var(--cinza-100);font-weight:700"><td>Total</td><td>6</td><td>1</td><td>2</td><td>1</td><td>2</td></tr>
+            <tr style="background:var(--cinza-100);font-weight:700">
+              <td>Total</td><td>6</td><td>1</td><td>2</td><td>1</td><td>2</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -211,80 +440,163 @@
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-brand"><div class="footer-logo">
-    AcessCity
-      </div><p>UNICAP – Sistemas para Internet · Recife, 2026.</p></div>
-      <nav class="footer-col"><h5>Projeto</h5><ul><li><a href="sobre.html">Sobre</a></li></ul></nav>
-      <nav class="footer-col"><h5>Plataforma</h5><ul><li><a href="mapa.html">Mapa</a></li><li><a href="denuncia.html">Denunciar</a></li></ul></nav>
-      <nav class="footer-col"><h5>Suporte</h5><ul><li><a href="contato.html">Contato</a></li></ul></nav>
+
+      <div class="footer-brand">
+        <div class="footer-logo">AcessCity</div>
+        <p>UNICAP – Sistemas para Internet · Recife, 2026.</p>
+      </div>
+
+      <nav class="footer-col">
+        <h5>Projeto</h5>
+        <ul><li><a href="sobre.html">Sobre</a></li></ul>
+      </nav>
+
+      <nav class="footer-col">
+        <h5>Plataforma</h5>
+        <ul>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="denuncia.html">Denunciar</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col">
+        <h5>Suporte</h5>
+        <ul><li><a href="contato.html">Contato</a></li></ul>
+      </nav>
+
     </div>
   </div>
 </footer>
+
 <button class="scroll-top">↑</button>
+
 <script src="script.js"></script>
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin="">
+</script>
+
 <script>
-  <script>
-  const searchInput = document.getElementById('search-oc');
-  const selectCategoria = document.getElementById('filtro-categoria');
-  const selectUrgencia = document.getElementById('filtro-urgencia');
-  const selectStatus = document.getElementById('filtro-status');
-  const btnLimpar = document.getElementById('btn-limpar');
-  const cards = document.querySelectorAll('.ocorrencia-card');
+document.addEventListener('DOMContentLoaded', () => {
+  const mapElement = document.getElementById('mapa-real');
 
-  function filtrarOcorrencias() {
-    const termoBusca = searchInput.value.toLowerCase();
-    const catVal = selectCategoria.value.toLowerCase();
-    const urgVal = selectUrgencia.value.toLowerCase();
-    const statVal = selectStatus.value.toLowerCase();
+  if (!mapElement || typeof L === 'undefined') return;
 
-    cards.forEach(card => {
-      const textoCard = card.textContent.toLowerCase();
-      const categoriaCard = (card.getAttribute('data-categoria') || '').toLowerCase();
-      
-      // Identifica urgência e status com base no texto interno dos badges do card
-      const badges = card.querySelectorAll('.status-badge');
-      let urgenciaCard = '';
-      let statusCard = '';
-      
-      badges.forEach(b => {
-        const txt = b.textContent.toLowerCase();
-        if (txt.includes('alto') || txt.includes('médio') || txt.includes('baixo')) {
-          urgenciaCard = txt;
-        }
-        if (txt.includes('análise') || txt.includes('execução') || txt.includes('resolvido') || txt.includes('recebida')) {
-          statusCard = txt;
-        }
+  const mapa = L.map('mapa-real').setView([-8.0476, -34.8770], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(mapa);
+
+  const ocorrencias = [
+    ...document.querySelectorAll('.ocorrencia-card')
+  ];
+
+  const marcadores = [];
+
+  ocorrencias.forEach((card) => {
+    const lat = Number(card.dataset.lat);
+    const lng = Number(card.dataset.lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const titulo =
+      card.querySelector('.oc-titulo')?.textContent.trim() || 'Ocorrência';
+
+    const local =
+      card.querySelector('.oc-local')?.textContent.trim() || 'Recife - PE';
+
+    const badges = [
+      ...card.querySelectorAll('.status-badge')
+    ].map(b => b.textContent.trim());
+
+    const urgencia =
+      badges.find(t => /alto|médio|baixo/i.test(t)) ||
+      'Urgência não informada';
+
+    const status =
+      badges.find(t => /análise|execução|resolvido|recebida/i.test(t)) ||
+      'Status não informado';
+
+    const cor = /alto/i.test(urgencia)
+      ? '#e87524'
+      : /médio/i.test(urgencia)
+        ? '#e5ad28'
+        : '#26945b';
+
+    const marker = L.circleMarker([lat, lng], {
+      radius: 9,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: cor,
+      fillOpacity: 1
+    }).addTo(mapa);
+
+    marker.bindPopup(`
+      <strong>${titulo}</strong>
+      <span>${local}</span>
+      <br>
+      <small>${urgencia} · ${status}</small>
+    `);
+
+    marker.on('click', () => {
+      card.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
       });
+    });
 
-      // Validação dos critérios combinados
-      const matchBusca = textoCard.includes(termoBusca);
-      const matchCat = !catVal || categoriaCard.includes(catVal);
-      const matchUrg = !urgVal || urgenciaCard.includes(urgVal);
-      const matchStat = !statVal || statusCard.includes(statVal);
+    card.addEventListener('click', () => {
+      mapa.setView([lat, lng], 16, { animate: true });
+      marker.openPopup();
+    });
 
-      if (matchBusca && matchCat && matchUrg && matchStat) {
-        card.style.display = 'block';
-      } else {
-        card.style.display = 'none';
+    marcadores.push({ marker, card });
+  });
+
+  function sincronizarMarcadores() {
+    marcadores.forEach(({ marker, card }) => {
+      if (card.style.display === 'none') {
+        mapa.removeLayer(marker);
+      } else if (!mapa.hasLayer(marker)) {
+        marker.addTo(mapa);
       }
     });
   }
 
-  // Ouvintes de eventos para acionar os filtros dinamicamente
-  searchInput?.addEventListener('input', filtrarOcorrencias);
-  selectCategoria?.addEventListener('change', filtrarOcorrencias);
-  selectUrgencia?.addEventListener('change', filtrarOcorrencias);
-  selectStatus?.addEventListener('change', filtrarOcorrencias);
+  document.addEventListener(
+    'ocorrenciasFiltradas',
+    sincronizarMarcadores
+  );
 
-  // Botão Limpar Filtros
-  btnLimpar?.addEventListener('click', () => {
-    searchInput.value = '';
-    selectCategoria.value = '';
-    selectUrgencia.value = '';
-    selectStatus.value = '';
-    filtrarOcorrencias();
+  [
+    'search-oc',
+    'filtro-categoria',
+    'filtro-urgencia',
+    'filtro-status'
+  ].forEach(id => {
+    document.getElementById(id)?.addEventListener(
+      'input',
+      () => setTimeout(sincronizarMarcadores, 0)
+    );
+
+    document.getElementById(id)?.addEventListener(
+      'change',
+      () => setTimeout(sincronizarMarcadores, 0)
+    );
   });
+
+  document.getElementById('btn-limpar')?.addEventListener(
+    'click',
+    () => setTimeout(sincronizarMarcadores, 0)
+  );
+
+  setTimeout(() => mapa.invalidateSize(), 100);
+});
 </script>
-</script>
+
 </body>
 </html>
